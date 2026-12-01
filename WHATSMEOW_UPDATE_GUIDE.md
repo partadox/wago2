@@ -5,7 +5,7 @@ Dokumen ini berisi konteks penting yang perlu dipelajari setiap kali library `go
 ## Versi Saat Ini
 
 ```
-go.mau.fi/whatsmeow v0.0.0-20260730092514-662ad1dc6900
+go.mau.fi/whatsmeow v0.0.0-20261130232652-189ca997a8a8
 ```
 
 Cek versi terbaru: https://pkg.go.dev/go.mau.fi/whatsmeow
@@ -17,7 +17,7 @@ Cek versi terbaru: https://pkg.go.dev/go.mau.fi/whatsmeow
 Nomor versi WhatsApp Web **hardcoded di dalam library**, di `store/clientpayload.go`:
 
 ```go
-var waVersion = WAVersionContainer{2, 3000, 1044142122}
+var waVersion = WAVersionContainer{2, 3000, 1054751086}
 ```
 
 Kalau WhatsApp menaikkan versi minimum di sisi server, semua client dengan versi lama
@@ -32,6 +32,13 @@ karena versi tidak bisa di-override dari luar (project ini tidak memanggil `SetW
 ```bash
 cd src && go get go.mau.fi/whatsmeow@latest && go mod tidy && go build ./...
 ```
+
+**Cek versi Go setelah `go get`.** Update whatsmeow bisa menaikkan baris `go` di `src/go.mod`
+(2026-12-01: `1.25.0` → `1.26.0`). Image resmi `golang` memakai `GOTOOLCHAIN=local`, jadi kalau
+image builder di `docker/golang.Dockerfile` lebih tua dari baris `go` itu, build di Coolify
+gagal. Naikkan image builder-nya, dan cek dulu tag yang tersedia di Docker Hub — kombinasi
+versi Go + Alpine lama belum tentu ada (`golang:1.26-alpine3.21` tidak ada). Image runtime
+(`alpine:3.21`) tidak perlu ikut naik selama `docker build` + smoke test lolos.
 
 Sejak update 2026-08-01 event-event ini sudah di-log eksplisit (lihat `handleConnectFailure`
 di `src/infrastructure/whatsapp/init.go`), jadi kalau terjadi lagi langsung kelihatan di log.
@@ -325,6 +332,7 @@ Setelah rebuild Docker:
 
 | Tanggal | Versi whatsmeow | Perubahan / Catatan |
 |---------|-----------------|---------------------|
+| 2026-12-01 | `v0.0.0-20261130232652` | Versi client WA naik `2.3000.1044142122` → `2.3000.1054751086` (penyebab error "WhatsApp rejected this client because its version is outdated" saat login). Go minimum naik `1.25` → `1.26`, image builder Docker jadi `golang:1.26-alpine3.23` (runtime tetap `alpine:3.21`). Migrasi DB v14→v16 (`15-companion-meta-nonce`, `16-wasa-root-secret`, jalan otomatis). Signature `GetBlocklist`/`UpdateBlocklist`/`SetStatusMessage` berubah dan `MessageSource.IsNewsletterStatus` dihapus — tidak dipakai project ini, jadi tanpa perubahan kode aplikasi. Event baru `RotateADVSecret`, `NewsletterMilestone`; flag baru `IsSpoiler`/`IsGroupMentioned`/`IsAudioSticker` di `events.Message` |
 | 2026-08-01 | `v0.0.0-20260730092514` | Versi client WA naik `2.3000.1035920091` → `2.3000.1044142122` (penyebab error koneksi). Migrasi DB v13→v14 (tabel `whatsmeow_nct_salt`, jalan otomatis). Tidak ada breaking change di level compile — semua perubahan API bersifat additive. Ditambahkan handler `ClientOutdated`/`ConnectFailure`/`TemporaryBan`/`CATRefreshError`, dan fix hang di `/app/login` saat QR channel tutup tanpa emit code |
 | 2026-04-08 | `v0.0.0-20260327181659` | Update library; per-account `forwardToWebhook` diimplementasikan (sebelumnya stub); fix LID resolution untuk sender dari WhatsApp Desktop (device suffix `:47` di-strip agar konsisten dengan Mobile) |
 | ~2025-11 | `v0.0.0-20251116104239` | Versi sebelumnya |
